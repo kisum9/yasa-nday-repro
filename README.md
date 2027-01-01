@@ -1,0 +1,21 @@
+# YASA N-day 漏洞复现汇总（kisum9）
+
+本仓库用于记录在「YASA 开源共建计划（OSCP）」与「国内开源社区贡献赛道（YASA 开源社区）」中使用 **YASA-Engine v0.3.3** 对高星开源项目（GitHub Stars ≥ 1,000）已知 CVE 进行静态污点分析复现的完整报告、规则配置与原始证据（stdout 日志、SARIF 2.1.0 报告）。
+
+> 合规声明：本仓库所有复现均仅针对公开 CVE 开展**静态代码分析（SAST）**，不包含任何攻击利用脚本，未对任何公网目标实施测试。
+
+## 复现清单
+
+| # | 语言 | 目标项目（Stars） | CVE 编号 | 漏洞类型 | YASA 检出结果 | 报告链接 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | Go | [gogs/gogs](https://github.com/gogs/gogs)（48,104） | `CVE-2024-39931` | 内部 `.git` 文件删除 / 路径穿越（Critical） | 命中 1 条（0 误报，内置 `os.Remove` Sink） | [gogs-CVE-2024-39931/README.md](gogs-CVE-2024-39931/README.md) |
+| 2 | Python | [mlflow/mlflow](https://github.com/mlflow/mlflow)（30,926） | `CVE-2026-53995` | FileStore Trace ID 路径穿越 / 任意文件写（High） | 跨文件命中 `codecs.open` 写入/读取（14 条路径穿越） | [mlflow-CVE-2026-53995/README.md](mlflow-CVE-2026-53995/README.md) |
+| 3 | JavaScript | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma)（96,141） | `CVE-2024-56331` | Playwright RealBrowser 本地文件包含 LFI（Medium） | 命中 1 条（0 误报，`page.goto` Sink） | [uptime-kuma-CVE-2024-56331/README.md](uptime-kuma-CVE-2024-56331/README.md) |
+
+## 工具版本与校验
+
+- **YASA-Engine**：`v0.3.3`（Linux x64 Release）
+  - `yasa-engine-linux-x64` SHA-256：`7587459c44eb688292c797c6412df0584d721d99c59002fd40479f1c2b8d2bdf`
+  - `uast4go-linux-amd64` SHA-256：`f5065fd0f5b49842753ae65b52f3ad81df23ca35045ae34087518f835492d3bf`
+  - `uast4py-linux-amd64` SHA-256：`518cd3438b4d03a28737b2b3056d979f30a8fa04e39e3f24e77b7bcba4835e30`
+- **提交位置**：[antgroup/YASA-Engine#57](https://github.com/antgroup/YASA-Engine/issues/57)
