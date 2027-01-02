@@ -1,0 +1,101 @@
+
+=============  Yet Another Static Analyzer (YASA)  =============
+Version   : 0.3.3
+Heap size : 4192 MB
+main file : /root/.tmp/rust-support-check/engine/dist/main.js
+================================================================
+
+[YASA] Begin execution
+[YASA][init] Specified checker IDs: [taint_flow_rust_input]
+[YASA][init] Using rule config file: /root/codes/yasa-rust-oscp/work/vuln/rust-nday-repro/rmcp-GHSA-c9xm-49cp-xcr9/rule_config_rmcp.json
+[YASA][init] Source path: /tmp/audit-targets/rmcp/
+[YASA][init] Report directory: /tmp/yasa-ev-rmcp
+[YASA][init] Analysis language: rust
+[YASA][init] Analysis analyzer: RustAnalyzer
+[YASA][init] Loading checker: taint_flow_rust_input from /root/.tmp/rust-support-check/engine/dist/checker/taint/rust/rust-default-taint-checker.js
+[YASA][init] Successfully loaded 1 checker(s): [taint_flow_rust_input]
+[YASA] Executing preProcess
+[YASA][preProcess] Executing parseCode
+[YASA][preProcess] Completed parseCode, cost: 12406ms, used: 73.36MB, growth: 73.36MB, cur: 102.83MB, rss: 342.47MB
+[YASA][preProcess] Executing processModule
+[YASA][preProcess][processModule] call summary: disabled, reason=return-value-unmodelled
+[YASA][preProcess] Completed processModule, cost: 270ms, used: 0MB, growth: 0MB, cur: 96.34MB, rss: 291.26MB
+[YASA] Completed preProcess, cost: 12688ms, used: 68.03MB, growth: 68.03MB, cur: 96.35MB, rss: 291.26MB
+[YASA] Executing startAnalyze
+[YASA] Completed startAnalyze, cost: 0ms, used: 0.12MB, growth: 0.12MB, cur: 96.48MB, rss: 291.26MB
+[YASA] Executing symbolInterpret
+[YASA] Completed symbolInterpret, cost: 21ms, used: 3.3MB, growth: 3.3MB, cur: 99.79MB, rss: 291.48MB
+[YASA][report] Registered output strategy: callchain, callgraph, interactive, taintflow
+
+=======================  outputFindings  =======================
+[outputFindings] strategy=taintflow phase=dedup raw=1 output=1 elapsed=0ms
+
+======================== Findings ======================== 
+
+-------------  1 :  taint_flow_rust_input ------------- 
+Description: Rust污点分析checker
+File: /root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs
+Line [1590, 1592]: this.http_client.get(resource_metadata_url.clone())
+SINK RULE: get
+SINK Attribute: RustSSRF
+entrypoint: 
+{
+  filePath: '/root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs',
+  functionName: 'fetch_resource_metadata_from_url',
+  attribute: 'RustHttp',
+  type: 'functionCall',
+  packageName: undefined,
+  funcReceiverType: 'AuthorizationManager'
+}
+Trace: 
+ /root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs
+  AffectedNodeName: resource_metadata_url
+  1588: SOURCE:              resource_metadata_url
+ /root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs
+  AffectedNodeName: this.http_client.get
+  1590: SINK:          let response = match self
+  1591: SINK:              .http_client
+  1592: SINK:              .get(resource_metadata_url.clone())
+==========================================================
+  # Total-findings : 1
+========================================================== 
+
+[outputFindings] strategy=taintflow phase=sarif results=1 traceLocations=2 elapsed=0ms
+[outputFindings] phase=serialize-write file=report.sarif circularRefs=0 circularElapsed=0ms writeElapsed=0ms
+[outputFindings] strategy=taintflow phase=write elapsed=1ms total=2ms
+report is write to /tmp/yasa-ev-rmcp/report.sarif
+[outputFindings] strategy=taintflow phase=total raw=1 elapsed=2ms
+================================================================
+
+analyze done
+[YASA] Execution completed, cost: 12963ms, used: 87.47MB, growth: 87.47MB, cur: 101.74MB, rss: 291.57MB
+
+======================  Analysis Overview  =====================
+Language                           : rust
+Files analyzed                     : 118
+Lines of code                      : 56,860
+Total time                         : 12s955ms
+Executed instruction               : 5146
+Execution count                    : 8473
+Sources marked                     : 2
+Sinks matched                      : 1
+Valid entrypoints                  : 1
+Findings                           : 1
+Avg execution time per instruction : 0.00ms
+Avg instruction execution count    : 1.65
+Execution time 70%/99%/100%        : 0.00ms/0.00ms/0.00ms
+Execution times 70%/99%/100%       : 2.00/6.00/52.00
+================================================================
+
+
+===================  Performance Statistics  ===================
+total cost: 12s963ms
+preProcess cost: 12s688ms (97.9%)
+  parseCode cost: 12s406ms (97.8%)
+  processModule cost: 0s270ms (2.1%)
+  other cost: 0s12ms (0.1%)
+startAnalyze cost: 0s0ms (0.0%)
+symbolInterpret cost: 0s21ms (0.2%)
+other cost: 0s254ms (2.0%)
+================================================================
+

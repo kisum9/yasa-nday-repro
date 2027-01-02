@@ -1,0 +1,36 @@
+[
+  {
+    "checkerIds": ["taint_flow_rust_input"],
+    "sources": {
+      "TaintSource": [
+        {
+          "path": "url_unparsed",
+          "scopeFile": "util.rs",
+          "scopeFunc": "parse_image_url"
+        }
+      ]
+    },
+    "sinks": {
+      "FuncCallTaintSink": [
+        {
+          "args": ["0"],
+          "attribute": "RustSSRF",
+          "fsig": "reqwest.get"
+        },
+        {
+          "args": ["0"],
+          "attribute": "RustPathTraversal",
+          "fsig": "tokio.fs.File.open"
+        }
+      ]
+    },
+    "sanitizers": {},
+    "entrypoints": [
+      {
+        "attribute": "RustHttp",
+        "filePath": "util.rs",
+        "functionName": "parse_image_url"
+      }
+    ]
+  }
+]

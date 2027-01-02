@@ -1,0 +1,32 @@
+[
+  {
+    "checkerIds": ["taint_flow_rust_input"],
+    "sources": {
+      "TaintSource": [
+        {
+          "path": "resource_metadata_url",
+          "scopeFile": "crates/rmcp/src/transport/auth.rs",
+          "scopeFunc": "fetch_resource_metadata_from_url"
+        }
+      ]
+    },
+    "sinks": {
+      "FuncCallTaintSink": [
+        {
+          "args": ["0"],
+          "attribute": "RustSSRF",
+          "fsig": "get",
+          "scopeFile": "crates/rmcp/src/transport/auth.rs"
+        }
+      ]
+    },
+    "sanitizers": {},
+    "entrypoints": [
+      {
+        "attribute": "RustHttp",
+        "filePath": "crates/rmcp/src/transport/auth.rs",
+        "functionName": "fetch_resource_metadata_from_url"
+      }
+    ]
+  }
+]

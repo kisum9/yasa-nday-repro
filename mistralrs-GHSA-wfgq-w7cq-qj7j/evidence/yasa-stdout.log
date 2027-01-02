@@ -1,0 +1,248 @@
+
+=============  Yet Another Static Analyzer (YASA)  =============
+Version   : 0.3.3
+Heap size : 4192 MB
+main file : /root/.tmp/rust-support-check/engine/dist/main.js
+================================================================
+
+[YASA] Begin execution
+[YASA][init] Specified checker IDs: [taint_flow_rust_input]
+[YASA][init] Using rule config file: /root/codes/yasa-rust-oscp/work/vuln/rust-nday-repro/mistralrs-GHSA-wfgq-w7cq-qj7j/rule_config_mistralrs.json
+[YASA][init] Source path: /tmp/audit-targets/mistralrs/mistralrs-server-core/src/
+[YASA][init] Report directory: /tmp/yasa-ev-mistralrs
+[YASA][init] Analysis language: rust
+[YASA][init] Analysis analyzer: RustAnalyzer
+[YASA][init] Loading checker: taint_flow_rust_input from /root/.tmp/rust-support-check/engine/dist/checker/taint/rust/rust-default-taint-checker.js
+[YASA][init] Successfully loaded 1 checker(s): [taint_flow_rust_input]
+[YASA] Executing preProcess
+[YASA][preProcess] Executing parseCode
+[YASA][preProcess] Completed parseCode, cost: 9464ms, used: 63.7MB, growth: 63.7MB, cur: 91.53MB, rss: 266.79MB
+[YASA][preProcess] Executing processModule
+[YASA][preProcess][processModule] call summary: disabled, reason=return-value-unmodelled
+[YASA][preProcess] Completed processModule, cost: 202ms, used: 0MB, growth: 0MB, cur: 87.61MB, rss: 274.63MB
+[YASA] Completed preProcess, cost: 9674ms, used: 59.55MB, growth: 59.55MB, cur: 87.62MB, rss: 274.63MB
+[YASA] Executing startAnalyze
+[YASA] Completed startAnalyze, cost: 0ms, used: 0.62MB, growth: 0.62MB, cur: 88.25MB, rss: 274.64MB
+[YASA] Executing symbolInterpret
+[YASA] Completed symbolInterpret, cost: 49ms, used: 11.06MB, growth: 11.06MB, cur: 98.77MB, rss: 275.39MB
+[YASA][report] Registered output strategy: callchain, callgraph, interactive, taintflow
+
+=======================  outputFindings  =======================
+[outputFindings] strategy=taintflow phase=dedup raw=3 output=3 elapsed=0ms
+
+======================== Findings ======================== 
+
+-------------  1 :  taint_flow_rust_input ------------- 
+Description: Rust污点分析checker
+File: /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+Line 48: File.open(url_unparsed)
+SINK RULE: tokio.fs.File.open
+SINK Attribute: RustPathTraversal
+entrypoint: 
+{
+  filePath: '/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs',
+  functionName: 'parse_image_url',
+  attribute: 'RustHttp',
+  type: 'functionCall',
+  packageName: undefined,
+  funcReceiverType: ''
+}
+Trace: 
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url_unparsed
+  46:  SOURCE:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: File.open
+  48:  SINK:      } else if File::open(url_unparsed).await.is_ok() {
+
+-------------  2 :  taint_flow_rust_input ------------- 
+Description: Rust污点分析checker
+File: /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+Line 61: reqwest.get(url.clone())
+SINK RULE: reqwest.get
+SINK Attribute: RustSSRF
+entrypoint: 
+{
+  filePath: '/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs',
+  functionName: 'parse_image_url',
+  attribute: 'RustHttp',
+  type: 'functionCall',
+  packageName: undefined,
+  funcReceiverType: ''
+}
+Trace: 
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url_unparsed
+  46:  SOURCE:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __if_let_2
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+  47:  Var Pass:          url
+  48:  Var Pass:      } else if File::open(url_unparsed).await.is_ok() {
+  49:  Var Pass:          url::Url::from_file_path(std::path::absolute(url_unparsed)?)
+  50:  Var Pass:              .map_err(|_| anyhow::anyhow!("Could not parse file path: {}", url_unparsed))?
+  51:  Var Pass:      } else {
+  52:  Var Pass:          anyhow::bail!(
+  53:  Var Pass:              "Invalid source '{}': not a valid URL (http/https/data) and file not found on server. \
+  54:  Var Pass:               Use a full URL, a data URL, or an absolute file path that exists on the server.",
+  55:  Var Pass:              url_unparsed
+  56:  Var Pass:          )
+  57:  Var Pass:      };
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __if_result_1
+  47:  Var Pass:         url
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+  47:  Var Pass:          url
+  48:  Var Pass:      } else if File::open(url_unparsed).await.is_ok() {
+  49:  Var Pass:          url::Url::from_file_path(std::path::absolute(url_unparsed)?)
+  50:  Var Pass:              .map_err(|_| anyhow::anyhow!("Could not parse file path: {}", url_unparsed))?
+  51:  Var Pass:      } else {
+  52:  Var Pass:          anyhow::bail!(
+  53:  Var Pass:              "Invalid source '{}': not a valid URL (http/https/data) and file not found on server. \
+  54:  Var Pass:               Use a full URL, a data URL, or an absolute file path that exists on the server.",
+  55:  Var Pass:              url_unparsed
+  56:  Var Pass:          )
+  57:  Var Pass:      };
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: clone
+  61:  CALL RETURN:         match reqwest::get(url.clone()).await {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: reqwest.get
+  61:  SINK:          match reqwest::get(url.clone()).await {
+
+-------------  3 :  taint_flow_rust_input ------------- 
+Description: Rust污点分析checker
+File: /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+Line 70: File.open(&path)
+SINK RULE: tokio.fs.File.open
+SINK Attribute: RustPathTraversal
+entrypoint: 
+{
+  filePath: '/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs',
+  functionName: 'parse_image_url',
+  attribute: 'RustHttp',
+  type: 'functionCall',
+  packageName: undefined,
+  funcReceiverType: ''
+}
+Trace: 
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url_unparsed
+  46:  SOURCE:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __if_let_2
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+  47:  Var Pass:          url
+  48:  Var Pass:      } else if File::open(url_unparsed).await.is_ok() {
+  49:  Var Pass:          url::Url::from_file_path(std::path::absolute(url_unparsed)?)
+  50:  Var Pass:              .map_err(|_| anyhow::anyhow!("Could not parse file path: {}", url_unparsed))?
+  51:  Var Pass:      } else {
+  52:  Var Pass:          anyhow::bail!(
+  53:  Var Pass:              "Invalid source '{}': not a valid URL (http/https/data) and file not found on server. \
+  54:  Var Pass:               Use a full URL, a data URL, or an absolute file path that exists on the server.",
+  55:  Var Pass:              url_unparsed
+  56:  Var Pass:          )
+  57:  Var Pass:      };
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __if_result_1
+  47:  Var Pass:         url
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: url
+  46:  Var Pass:      let url = if let Ok(url) = url::Url::parse(url_unparsed) {
+  47:  Var Pass:          url
+  48:  Var Pass:      } else if File::open(url_unparsed).await.is_ok() {
+  49:  Var Pass:          url::Url::from_file_path(std::path::absolute(url_unparsed)?)
+  50:  Var Pass:              .map_err(|_| anyhow::anyhow!("Could not parse file path: {}", url_unparsed))?
+  51:  Var Pass:      } else {
+  52:  Var Pass:          anyhow::bail!(
+  53:  Var Pass:              "Invalid source '{}': not a valid URL (http/https/data) and file not found on server. \
+  54:  Var Pass:               Use a full URL, a data URL, or an absolute file path that exists on the server.",
+  55:  Var Pass:              url_unparsed
+  56:  Var Pass:          )
+  57:  Var Pass:      };
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: clone
+  61:  CALL RETURN:         match reqwest::get(url.clone()).await {
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __match_5
+  61:  Var Pass:          match reqwest::get(url.clone()).await {
+  62:  Var Pass:              Ok(http_resp) => http_resp.bytes().await?.to_vec(),
+  63:  Var Pass:              Err(e) => anyhow::bail!(e),
+  64:  Var Pass:          }
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: http_resp
+  62:  Var Pass:              Ok(http_resp) => http_resp.bytes().await?.to_vec(),
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __match_result_6
+  62:  Var Pass:             Ok(http_resp) => http_resp.bytes().await?.to_vec(),
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: e
+  63:  Var Pass:              Err(e) => anyhow::bail!(e),
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __match_result_6
+  63:  Var Pass:             Err(e) => anyhow::bail!(e),
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: __if_result_4
+  61:  Var Pass:         match reqwest::get(url.clone()).await {
+  62:  Var Pass:             Ok(http_resp) => http_resp.bytes().await?.to_vec(),
+  63:  Var Pass:             Err(e) => anyhow::bail!(e),
+  64:  Var Pass:         }
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: path
+  66:  Var Pass:          let path = url
+  67:  Var Pass:              .to_file_path()
+  68:  Var Pass:              .map_err(|_| anyhow::anyhow!("Could not parse file path: {}", url))?;
+ /root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs
+  AffectedNodeName: File.open
+  70:  SINK:          if let Ok(mut f) = File::open(&path).await {
+==========================================================
+  # Total-findings : 3
+========================================================== 
+
+[outputFindings] strategy=taintflow phase=sarif results=3 traceLocations=23 elapsed=0ms
+[outputFindings] phase=serialize-write file=report.sarif circularRefs=0 circularElapsed=0ms writeElapsed=0ms
+[outputFindings] strategy=taintflow phase=write elapsed=1ms total=3ms
+report is write to /tmp/yasa-ev-mistralrs/report.sarif
+[outputFindings] strategy=taintflow phase=total raw=3 elapsed=3ms
+================================================================
+
+analyze done
+[YASA] Execution completed, cost: 9972ms, used: 86.68MB, growth: 86.68MB, cur: 100.75MB, rss: 275.71MB
+
+======================  Analysis Overview  =====================
+Language                           : rust
+Files analyzed                     : 68
+Lines of code                      : 36,734
+Total time                         : 9s963ms
+Executed instruction               : 3553
+Execution count                    : 7320
+Sources marked                     : 5
+Sinks matched                      : 3
+Valid entrypoints                  : 1
+Findings                           : 3
+Avg execution time per instruction : 0.00ms
+Avg instruction execution count    : 2.06
+Execution time 70%/99%/100%        : 0.00ms/0.00ms/0.00ms
+Execution times 70%/99%/100%       : 2.00/12.00/135.00
+================================================================
+
+
+===================  Performance Statistics  ===================
+total cost: 9s972ms
+preProcess cost: 9s674ms (97.0%)
+  parseCode cost: 9s464ms (97.8%)
+  processModule cost: 0s202ms (2.1%)
+  other cost: 0s8ms (0.1%)
+startAnalyze cost: 0s0ms (0.0%)
+symbolInterpret cost: 0s49ms (0.5%)
+other cost: 0s249ms (2.5%)
+================================================================
+

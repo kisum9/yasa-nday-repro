@@ -1,0 +1,63 @@
+{
+  "scan": "mistralrs",
+  "findings": 3,
+  "findings_detail": [
+    {
+      "file": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+      "line": 48,
+      "sinkInfo": {
+        "sinkRule": "tokio.fs.File.open",
+        "sinkAttribute": [
+          "RustPathTraversal"
+        ]
+      },
+      "entrypoint": {
+        "type": "functionCall",
+        "functionName": "parse_image_url",
+        "filePath": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+        "attribute": "RustHttp",
+        "funcReceiverType": "",
+        "funcLocStart": 13,
+        "funcLocEnd": 88
+      }
+    },
+    {
+      "file": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+      "line": 61,
+      "sinkInfo": {
+        "sinkRule": "reqwest.get",
+        "sinkAttribute": [
+          "RustSSRF"
+        ]
+      },
+      "entrypoint": {
+        "type": "functionCall",
+        "functionName": "parse_image_url",
+        "filePath": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+        "attribute": "RustHttp",
+        "funcReceiverType": "",
+        "funcLocStart": 13,
+        "funcLocEnd": 88
+      }
+    },
+    {
+      "file": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+      "line": 70,
+      "sinkInfo": {
+        "sinkRule": "tokio.fs.File.open",
+        "sinkAttribute": [
+          "RustPathTraversal"
+        ]
+      },
+      "entrypoint": {
+        "type": "functionCall",
+        "functionName": "parse_image_url",
+        "filePath": "/root/.tmp/audit-targets/mistralrs/mistralrs-server-core/src/util.rs",
+        "attribute": "RustHttp",
+        "funcReceiverType": "",
+        "funcLocStart": 13,
+        "funcLocEnd": 88
+      }
+    }
+  ]
+}

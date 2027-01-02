@@ -1,0 +1,25 @@
+{
+  "scan": "rmcp",
+  "findings": 1,
+  "findings_detail": [
+    {
+      "file": "/root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs",
+      "line": 1590,
+      "sinkInfo": {
+        "sinkRule": "get",
+        "sinkAttribute": [
+          "RustSSRF"
+        ]
+      },
+      "entrypoint": {
+        "type": "functionCall",
+        "functionName": "fetch_resource_metadata_from_url",
+        "filePath": "/root/.tmp/audit-targets/rmcp/crates/rmcp/src/transport/auth.rs",
+        "attribute": "RustHttp",
+        "funcReceiverType": "AuthorizationManager",
+        "funcLocStart": 1582,
+        "funcLocEnd": 1620
+      }
+    }
+  ]
+}

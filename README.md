@@ -13,6 +13,10 @@
 | 3 | JavaScript | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma)（96,141） | `CVE-2024-56331` | Playwright RealBrowser 本地文件包含 LFI（Medium） | 命中 1 条（0 误报，`page.goto` Sink） | [uptime-kuma-CVE-2024-56331/README.md](uptime-kuma-CVE-2024-56331/README.md) |
 | 4 | Rust | [rustfs/rustfs](https://github.com/rustfs/rustfs)（37,726） | `CVE-2025-68705` | RPC `read_file_stream` 路径穿越 / 任意文件读（High，CWE-22） | Rust 支持版 YASA 命中 2 条（`fs.rs:137/139`，`RustPathTraversal`） | [rustfs-CVE-2025-68705/README.md](rustfs-CVE-2025-68705/README.md) |
 | 5 | Rust | [dani-garcia/vaultwarden](https://github.com/dani-garcia/vaultwarden)（73,602） | `CVE-2026-47160` | Icon 端点 SSRF（Medium，CWE-918） | Rust 支持版 YASA 命中 7 条（同一 `CLIENT.get` Sink，`RustSSRF`） | [vaultwarden-CVE-2026-47160/README.md](vaultwarden-CVE-2026-47160/README.md) |
+| 6 | Rust | [ontola/atomic-server](https://github.com/ontola/atomic-server)（1,661） | `CVE-2026-69156` | `/download` 路径穿越 / 任意文件读（High，CWE-22） | Rust 支持版 YASA 命中 1 条（`download.rs:61`，`NamedFile.open`，`RustPathTraversal`） | [atomic-server-CVE-2026-69156/README.md](atomic-server-CVE-2026-69156/README.md) |
+| 7 | Rust | [ontola/atomic-server](https://github.com/ontola/atomic-server)（1,661） | `CVE-2026-69158` | `/bookmark` 未认证全回显 SSRF（High，CWE-918） | Rust 支持版 YASA 命中 1 条（`helpers.rs:64`，`ureq.Agent.get`，`RustSSRF`） | [atomic-server-CVE-2026-69158/README.md](atomic-server-CVE-2026-69158/README.md) |
+| 8 | Rust | [EricLBuehler/mistral.rs](https://github.com/EricLBuehler/mistral.rs)（7,997） | `GHSA-wfgq-w7cq-qj7j` | 媒体加载器未认证 SSRF + 任意本地文件读（High） | Rust 支持版 YASA 命中 3 条（`util.rs:48/70` `tokio.fs.File.open`、`:61` `reqwest.get`） | [mistralrs-GHSA-wfgq-w7cq-qj7j/README.md](mistralrs-GHSA-wfgq-w7cq-qj7j/README.md) |
+| 9 | Rust | [modelcontextprotocol/rust-sdk](https://github.com/modelcontextprotocol/rust-sdk)（4,304） | `GHSA-c9xm-49cp-xcr9` | OAuth `resource_metadata` SSRF（Medium，CWE-918） | Rust 支持版 YASA 命中 1 条（`auth.rs:1590`，`get`，`RustSSRF`） | [rmcp-GHSA-c9xm-49cp-xcr9/README.md](rmcp-GHSA-c9xm-49cp-xcr9/README.md) |
 
 ## 工具版本与校验
 
@@ -24,9 +28,17 @@
 
 ## Rust 支持版 YASA 说明
 
-Rust 语言案例（#4、#5）使用开发者 fork 的 Rust 支持开发版进行扫描：
+Rust 语言案例（#4–#9）使用开发者 fork 的 Rust 支持开发版进行扫描：
 
-- YASA-Engine：`Sylith-Stack/YASA-Engine` `dev` @ `77fc8041`
+- 案例 #4、#5：YASA-Engine `Sylith-Stack/YASA-Engine` `dev` @ `77fc8041`
+- 案例 #6–#9：YASA-Engine `Sylith-Stack/YASA-Engine` `dev` @ `9f92722`（#7 额外使用规则/分析器 PR #3 的修复构建，以正确推断 `ureq::Agent` builder 返回值）
 - YASA-UAST：`Sylith-Stack/YASA-UAST` `dev` @ `021fcacb`（`parser-Rust` / `uast4rs`）
 - Checker：`taint_flow_rust_input`
 - 复现命令：`node dist/main.js --sourcePath <项目> --language rust --uastSDKPath <uast4rs> --checkerIds taint_flow_rust_input --ruleConfigFile <rule_config_rust*.json> --report <dir>`
+
+### 基于 N-day 复现提出的 Rust 规则/分析器 PR
+
+- [#1 feat(rust-rules): expand path traversal sink coverage](https://github.com/Sylith-Stack/YASA-Engine/pull/1)
+- [#2 feat(rust-rules): expand SSRF HTTP client sink coverage](https://github.com/Sylith-Stack/YASA-Engine/pull/2)
+- [#3 fix(rust-analyzer): infer HTTP client builder return types](https://github.com/Sylith-Stack/YASA-Engine/pull/3)
+- [#4 fix(rust-checker): match wildcard fsig together with calleeType](https://github.com/Sylith-Stack/YASA-Engine/pull/4)
