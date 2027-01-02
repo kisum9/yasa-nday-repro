@@ -1,0 +1,25 @@
+{
+  "scan": "yara",
+  "findings": 1,
+  "findings_detail": [
+    {
+      "file": "/root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs",
+      "line": 249,
+      "sinkInfo": {
+        "sinkRule": "bincode.serde.decode_from_slice",
+        "sinkAttribute": [
+          "RustDeserialization"
+        ]
+      },
+      "entrypoint": {
+        "type": "functionCall",
+        "functionName": "deserialize",
+        "filePath": "/root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs",
+        "attribute": "RustApi",
+        "funcReceiverType": "Rules",
+        "funcLocStart": 219,
+        "funcLocEnd": 288
+      }
+    }
+  ]
+}

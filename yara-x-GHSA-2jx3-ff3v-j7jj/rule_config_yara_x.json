@@ -1,0 +1,32 @@
+[
+  {
+    "checkerIds": ["taint_flow_rust_input"],
+    "sources": {
+      "TaintSource": [
+        {
+          "path": "bytes",
+          "scopeFile": "lib/src/compiler/rules.rs",
+          "scopeFunc": "deserialize"
+        }
+      ]
+    },
+    "sinks": {
+      "FuncCallTaintSink": [
+        {
+          "args": ["0"],
+          "attribute": "RustDeserialization",
+          "fsig": "bincode.serde.decode_from_slice"
+        }
+      ]
+    },
+    "sanitizers": {},
+    "entrypoints": [
+      {
+        "attribute": "RustApi",
+        "filePath": "lib/src/compiler/rules.rs",
+        "functionName": "deserialize",
+        "funcReceiverType": "Rules"
+      }
+    ]
+  }
+]

@@ -1,0 +1,102 @@
+
+=============  Yet Another Static Analyzer (YASA)  =============
+Version   : 0.3.3
+Heap size : 4192 MB
+main file : /root/.tmp/pr-rust-slice-taint/dist/main.js
+================================================================
+
+[YASA] Begin execution
+[YASA][init] Specified checker IDs: [taint_flow_rust_input]
+[YASA][init] Using rule config file: /root/codes/yasa-rust-oscp/work/vuln/rust-nday-repro/yara-x-GHSA-2jx3-ff3v-j7jj/rule_config_yara_x.json
+[YASA][init] Source path: /tmp/audit-targets/yara-x/
+[YASA][init] Report directory: /tmp/yasa-ev-yara
+[YASA][init] Analysis language: rust
+[YASA][init] Analysis analyzer: RustAnalyzer
+[YASA][init] Loading checker: taint_flow_rust_input from /root/.tmp/pr-rust-slice-taint/dist/checker/taint/rust/rust-default-taint-checker.js
+[YASA][init] Successfully loaded 1 checker(s): [taint_flow_rust_input]
+[YASA] Executing preProcess
+[YASA][preProcess] Executing parseCode
+[YASA][preProcess] Completed parseCode, cost: 68166ms, used: 482.99MB, growth: 483MB, cur: 523.79MB, rss: 1012.36MB
+[YASA][preProcess] Executing processModule
+[YASA][preProcess][processModule] call summary: disabled, reason=return-value-unmodelled
+[YASA][preProcess] Completed processModule, cost: 2405ms, used: 123.16MB, growth: 123.16MB, cur: 647.1MB, rss: 1138.35MB
+[YASA] Completed preProcess, cost: 70594ms, used: 618.91MB, growth: 618.91MB, cur: 647.11MB, rss: 1138.35MB
+[YASA] Executing startAnalyze
+[YASA] Completed startAnalyze, cost: 0ms, used: 0.12MB, growth: 0.12MB, cur: 647.24MB, rss: 1138.36MB
+[YASA] Executing symbolInterpret
+[YASA] Completed symbolInterpret, cost: 2179ms, used: 46.25MB, growth: 46.25MB, cur: 693.5MB, rss: 1209.77MB
+[YASA][report] Registered output strategy: callchain, callgraph, interactive, taintflow
+
+=======================  outputFindings  =======================
+[outputFindings] strategy=taintflow phase=dedup raw=1 output=1 elapsed=0ms
+
+======================== Findings ======================== 
+
+-------------  1 :  taint_flow_rust_input ------------- 
+Description: Rust污点分析checker
+File: /root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs
+Line [249, 252]: bincode.serde.decode_from_slice(&bytes.[data_offset :  ], bincode.config.standard())
+SINK RULE: bincode.serde.decode_from_slice
+SINK Attribute: RustDeserialization
+entrypoint: 
+{
+  filePath: '/root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs',
+  functionName: 'deserialize',
+  attribute: 'RustApi',
+  type: 'functionCall',
+  packageName: undefined,
+  funcReceiverType: 'Rules'
+}
+Trace: 
+ /root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs
+  AffectedNodeName: bytes
+  229: SOURCE:          if bytes.len() < data_offset || &bytes[0..version_offset] != MAGIC {
+ /root/.tmp/audit-targets/yara-x/lib/src/compiler/rules.rs
+  AffectedNodeName: bincode.serde.decode_from_slice
+  249: SINK:              bincode::serde::decode_from_slice(
+  250: SINK:                  &bytes[data_offset..],
+  251: SINK:                  bincode::config::standard(),
+  252: SINK:              )?;
+==========================================================
+  # Total-findings : 1
+========================================================== 
+
+[outputFindings] strategy=taintflow phase=sarif results=1 traceLocations=2 elapsed=1ms
+[outputFindings] phase=serialize-write file=report.sarif circularRefs=0 circularElapsed=0ms writeElapsed=0ms
+[outputFindings] strategy=taintflow phase=write elapsed=0ms total=2ms
+report is write to /tmp/yasa-ev-yara/report.sarif
+[outputFindings] strategy=taintflow phase=total raw=1 elapsed=2ms
+================================================================
+
+analyze done
+[YASA] Execution completed, cost: 73001ms, used: 686.06MB, growth: 686.06MB, cur: 700.78MB, rss: 1211.39MB
+
+======================  Analysis Overview  =====================
+Language                           : rust
+Files analyzed                     : 302
+Lines of code                      : 270,608
+Total time                         : 1m12s988ms
+Executed instruction               : 32397
+Execution count                    : 148569
+Sources marked                     : 5
+Sinks matched                      : 1
+Valid entrypoints                  : 21
+Findings                           : 1
+Avg execution time per instruction : 0.00ms
+Avg instruction execution count    : 4.59
+Execution time 70%/99%/100%        : 0.00ms/0.00ms/0.00ms
+Execution times 70%/99%/100%       : 2.00/96.00/728.00
+================================================================
+
+
+===================  Performance Statistics  ===================
+total cost: 1m13s1ms
+preProcess cost: 1m10s594ms (96.7%)
+  parseCode cost: 1m8s166ms (96.6%)
+  processModule cost: 2s405ms (3.4%)
+  other cost: 0s23ms (0.0%)
+startAnalyze cost: 0s0ms (0.0%)
+symbolInterpret cost: 2s179ms (3.0%)
+other cost: 0s228ms (0.3%)
+================================================================
+
